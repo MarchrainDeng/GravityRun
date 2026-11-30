@@ -55,6 +55,15 @@ public class PlayerMovement : MonoBehaviour
 
     private bool inputLocked;
 
+    [Header("Slow Fall")]
+    [SerializeField, Min(0.1f)]
+    private float slowFallSpeed = 2f;
+
+    [SerializeField, Range(0f, 1f)]
+    private float slowFallGravityMultiplier = 0.2f;
+
+    private float originalGravityScale;
+
     // 锁定或恢复角色输入，并清除尚未执行的跳跃。
     // 入力をロック・解除し、未処理のジャンプ入力を消去する。
     public void SetInputLocked(bool locked)
@@ -69,11 +78,20 @@ public class PlayerMovement : MonoBehaviour
 
         coyoteTimer = 0f;
         jumpBufferTimer = 0f;
+
+        // Clear temporary gravity changes when input lock changes.
+        if (rb != null)
+        {
+            rb.gravityScale = originalGravityScale;
+        }
     }
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        // Cache the normal gravity configured in the Inspector.
+        originalGravityScale = rb.gravityScale;
     }
 
     private void Update()
@@ -104,6 +122,7 @@ public class PlayerMovement : MonoBehaviour
         // ジャンプを先に処理し、離陸した更新から空中移動倍率を適用する。
         HandleJump();
         HandleMove();
+        HandleSlowFall();
 
         // 跳跃请求在缓冲时间内持续有效。
         // ジャンプ要求はバッファ時間内で保持する。
@@ -284,6 +303,42 @@ public class PlayerMovement : MonoBehaviour
         jumpBufferTimer = 0f;
 
         IsGrounded = false;
+
+        // Restore normal gravity when this component is disabled.
+        if (rb != null)
+        {
+            rb.gravityScale = originalGravityScale;
+        }
+    }
+
+    private void HandleSlowFall()
+    {
+        // Slow fall only applies while airborne, descending,
+        // and holding the jump button.
+        bool shouldSlowFall =
+            !IsGrounded &&
+            rb.linearVelocity.y < 0f &&
+            jumpHeld;
+
+        if (!shouldSlowFall)
+        {
+            rb.gravityScale = originalGravityScale;
+            return;
+        }
+
+        rb.gravityScale =
+            originalGravityScale * slowFallGravityMultiplier;
+
+        // Immediately reduce excessive downward speed.
+        float verticalSpeed = Mathf.Max(
+            rb.linearVelocity.y,
+            -slowFallSpeed
+        );
+
+        rb.linearVelocity = new Vector2(
+            rb.linearVelocity.x,
+            verticalSpeed
+        );
     }
 
     private void OnDrawGizmosSelected()
