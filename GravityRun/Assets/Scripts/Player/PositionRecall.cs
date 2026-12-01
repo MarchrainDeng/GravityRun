@@ -70,6 +70,11 @@ public class PositionRecall : MonoBehaviour
 
     private void Update()
     {
+        if (SceneRestartController.IsTransitioning)
+        {
+            return;
+        }
+
         // 演出期间不接受新的闪回输入。
         // 演出中は新しい位置戻し入力を受け付けない。
         if (phase != RecallPhase.Idle ||
