@@ -1,59 +1,53 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("移动设置")]
+    [Header("Movement")]
     [SerializeField] private float moveSpeed = 6f;
 
     [SerializeField, Min(0f)]
     private float airMoveMultiplier = 1f;
 
-    [Header("跳跃设置")]
+    [Header("Jump")]
     [SerializeField, Min(0f)]
     private float jumpSpeed = 10f;
 
     [SerializeField, Range(0f, 1f)]
     private float jumpCutMultiplier = 0.45f;
 
-    [Header("跳跃缓冲")]
+    [Header("Jump Buffer")]
     [SerializeField, Min(0f)]
     private float jumpBufferTime = 0.1f;
 
-    [Header("土狼时间")]
+    [Header("Coyote Time")]
     [SerializeField, Min(0f)]
     private float coyoteTime = 0.15f;
 
-    [Header("落地检测")]
+    [Header("Ground Check")]
     [SerializeField] private Transform groundCheck;
 
     [SerializeField]
-    private Vector2 groundCheckSize =
-        new Vector2(0.5f, 0.08f);
+    private Vector2 groundCheckSize = new Vector2(0.5f, 0.08f);
 
     [SerializeField] private LayerMask groundLayer;
 
-    private Rigidbody2D rb;
-    private float moveInput;
-    private float coyoteTimer;
-    private float jumpBufferTimer;
+    [Header("Head Clearance")]
+    [SerializeField] private Transform headCheck;
+    [SerializeField] private Collider2D bodyCollider;
 
-    // 缓存输入，避免物理更新漏掉短按。
-    // 短い入力を物理更新で取りこぼさないように保存する。
-    private bool jumpRequested;
-    private bool jumpReleased;
-    private bool jumpHeld;
+    [SerializeField, Min(0.01f)]
+    private float headCheckWidth = 0.5f;
 
-    // 本次跳跃是否还允许松键截断上升速度。
-    // 今回のジャンプで、ボタンを離した際に上昇速度を下げられるか。
-    private bool canCutJump;
+    [SerializeField, Min(0.001f)]
+    private float headClearance = 0.1f;
 
-    // 供计时系统和其他功能读取落地状态。
-    // タイマーや他の機能から接地状態を参照できる。
-    public bool IsGrounded { get; private set; }
+    [SerializeField] private LayerMask ceilingLayer;
 
-    private bool inputLocked;
+    [Header("Visual Feedback")]
+    [SerializeField] private JellyVisual jellyVisual;
 
     [Header("Slow Fall")]
     [SerializeField, Min(0.1f)]
@@ -62,12 +56,56 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField, Range(0f, 1f)]
     private float slowFallGravityMultiplier = 0.2f;
 
+    private readonly List<Collider2D> ceilingResults =
+        new List<Collider2D>(8);
+
+    private Rigidbody2D rb;
+
+    private float moveInput;
+    private float coyoteTimer;
+    private float jumpBufferTimer;
     private float originalGravityScale;
 
-    // 锁定或恢复角色输入，并清除尚未执行的跳跃。
-    // 入力をロック・解除し、未処理のジャンプ入力を消去する。
+    private bool jumpRequested;
+    private bool jumpReleased;
+    private bool jumpHeld;
+    private bool canCutJump;
+    private bool inputLocked;
+
+    public bool IsGrounded { get; private set; }
+    public bool IsSlowFalling { get; private set; }
+    public float HorizontalInput => moveInput;
+    public bool IsInputLocked => inputLocked;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+
+        originalGravityScale = rb.gravityScale;
+
+        if (bodyCollider == null)
+        {
+            bodyCollider = GetComponent<Collider2D>();
+        }
+
+        if (jellyVisual == null)
+        {
+            jellyVisual = GetComponentInChildren<JellyVisual>(true);
+        }
+
+        if (headCheck == null && bodyCollider == null)
+        {
+            Debug.LogWarning(
+                "Assign Head Check or Body Collider to enable head clearance checks.",
+                this
+            );
+        }
+    }
+
     public void SetInputLocked(bool locked)
     {
+        IsSlowFalling = false;
+
         inputLocked = locked;
 
         moveInput = 0f;
@@ -79,19 +117,10 @@ public class PlayerMovement : MonoBehaviour
         coyoteTimer = 0f;
         jumpBufferTimer = 0f;
 
-        // Clear temporary gravity changes when input lock changes.
         if (rb != null)
         {
             rb.gravityScale = originalGravityScale;
         }
-    }
-
-    private void Awake()
-    {
-        rb = GetComponent<Rigidbody2D>();
-
-        // Cache the normal gravity configured in the Inspector.
-        originalGravityScale = rb.gravityScale;
     }
 
     private void Update()
@@ -107,8 +136,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        // 锁定期间仍然更新落地状态，供计时器使用。
-        // ロック中も接地状態を更新し、タイマーから参照できるようにする。
+        // Keep updating ground state while input is locked.
         CheckGround();
 
         if (inputLocked)
@@ -118,14 +146,10 @@ public class PlayerMovement : MonoBehaviour
 
         UpdateCoyoteTime();
 
-        // 先处理跳跃，让起跳当帧就使用空中移动系数。
-        // ジャンプを先に処理し、離陸した更新から空中移動倍率を適用する。
         HandleJump();
         HandleMove();
         HandleSlowFall();
 
-        // 跳跃请求在缓冲时间内持续有效。
-        // ジャンプ要求はバッファ時間内で保持する。
         jumpBufferTimer = Mathf.Max(
             0f,
             jumpBufferTimer - Time.fixedDeltaTime
@@ -175,9 +199,6 @@ public class PlayerMovement : MonoBehaviour
         if (spaceKey.wasPressedThisFrame)
         {
             jumpRequested = true;
-
-            // 每次重新按下跳跃键时，刷新缓冲时间。
-            // ジャンプキーを押すたびにバッファ時間を更新する。
             jumpBufferTimer = jumpBufferTime;
         }
 
@@ -204,10 +225,9 @@ public class PlayerMovement : MonoBehaviour
             groundLayer
         ) != null;
 
-        // 上升时不视为落地，避免起跳瞬间重复获得跳跃机会。
-        // 上昇中は接地扱いにせず、離陸直後の再ジャンプを防ぐ。
-        IsGrounded = touchesGround &&
-                     rb.linearVelocity.y <= 0.01f;
+        IsGrounded =
+            touchesGround &&
+            rb.linearVelocity.y <= 0.01f;
     }
 
     private void UpdateCoyoteTime()
@@ -228,8 +248,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleMove()
     {
-        // 落地时使用正常速度，滞空时乘以空中移动系数。
-        // 接地中は通常速度、空中では空中移動倍率を掛ける。
         float speedMultiplier = IsGrounded
             ? 1f
             : airMoveMultiplier;
@@ -242,10 +260,6 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleJump()
     {
-        // 即时按键或尚未过期的缓冲，都视为跳跃请求。
-        // 今回の入力、または有効なバッファをジャンプ要求として扱う。
-        // 保留即时请求，使缓冲时间为0时也能正常跳跃。
-        // 即時入力を保持し、バッファが0秒でもジャンプ可能にする。
         bool hasJumpRequest =
             jumpRequested || jumpBufferTimer > 0f;
 
@@ -254,13 +268,31 @@ public class PlayerMovement : MonoBehaviour
 
         if (hasJumpRequest && canJump)
         {
+            // Reject the jump before changing velocity or grounded state.
+            if (IsHeadBlocked())
+            {
+                jumpRequested = false;
+                jumpBufferTimer = 0f;
+                canCutJump = false;
+
+                if (jellyVisual != null)
+                {
+                    jellyVisual.PlayBlockedJumpSquash();
+                }
+
+                return;
+            }
+
+            if (jellyVisual != null)
+            {
+                jellyVisual.CancelBlockedJumpSquash();
+            }
+
             rb.linearVelocity = new Vector2(
                 rb.linearVelocity.x,
                 jumpSpeed
             );
 
-            // 成功起跳后，消耗土狼时间和缓冲请求。
-            // ジャンプ成功時にコヨーテタイムとバッファを消費する。
             coyoteTimer = 0f;
             jumpBufferTimer = 0f;
             jumpRequested = false;
@@ -269,8 +301,7 @@ public class PlayerMovement : MonoBehaviour
             canCutJump = true;
         }
 
-        // 上升期间松开Space，只降低一次上升速度。
-        // 上昇中にSpaceを離すと、一度だけ上昇速度を下げる。
+        // Cut upward velocity once when the jump button is released.
         if (canCutJump &&
             (jumpReleased || !jumpHeld) &&
             rb.linearVelocity.y > 0f)
@@ -283,44 +314,20 @@ public class PlayerMovement : MonoBehaviour
             canCutJump = false;
         }
 
-        // 已到达最高点或开始下落后，不再处理截断。
-        // 頂点に達した後、または下降中は上昇速度を変更しない。
         if (rb.linearVelocity.y <= 0f)
         {
             canCutJump = false;
         }
     }
 
-    private void OnDisable()
-    {
-        moveInput = 0f;
-        jumpRequested = false;
-        jumpReleased = false;
-        jumpHeld = false;
-        canCutJump = false;
-
-        coyoteTimer = 0f;
-        jumpBufferTimer = 0f;
-
-        IsGrounded = false;
-
-        // Restore normal gravity when this component is disabled.
-        if (rb != null)
-        {
-            rb.gravityScale = originalGravityScale;
-        }
-    }
-
     private void HandleSlowFall()
     {
-        // Slow fall only applies while airborne, descending,
-        // and holding the jump button.
-        bool shouldSlowFall =
+        IsSlowFalling =
             !IsGrounded &&
             rb.linearVelocity.y < 0f &&
             jumpHeld;
 
-        if (!shouldSlowFall)
+        if (!IsSlowFalling)
         {
             rb.gravityScale = originalGravityScale;
             return;
@@ -329,7 +336,6 @@ public class PlayerMovement : MonoBehaviour
         rb.gravityScale =
             originalGravityScale * slowFallGravityMultiplier;
 
-        // Immediately reduce excessive downward speed.
         float verticalSpeed = Mathf.Max(
             rb.linearVelocity.y,
             -slowFallSpeed
@@ -341,24 +347,123 @@ public class PlayerMovement : MonoBehaviour
         );
     }
 
-    private void OnDrawGizmosSelected()
+    private bool TryGetHeadBox(
+        out Vector2 center,
+        out Vector2 size)
     {
-        if (groundCheck == null)
+        Vector2 origin;
+
+        if (headCheck != null)
         {
-            return;
+            origin = headCheck.position;
+        }
+        else if (bodyCollider != null)
+        {
+            Bounds bounds = bodyCollider.bounds;
+
+            origin = new Vector2(
+                bounds.center.x,
+                bounds.max.y
+            );
+        }
+        else
+        {
+            center = Vector2.zero;
+            size = Vector2.zero;
+            return false;
         }
 
-        // 选中角色时显示脚底检测范围。
-        // キャラクター選択時に足元の検出範囲を表示する。
-        Gizmos.color = Color.green;
+        // Slightly overlap the head surface to detect touching ceilings.
+        const float skin = 0.005f;
 
-        Gizmos.DrawWireCube(
-            groundCheck.position,
-            new Vector3(
-                groundCheckSize.x,
-                groundCheckSize.y,
-                0f
-            )
+        float clearance = Mathf.Max(0.001f, headClearance);
+
+        size = new Vector2(
+            Mathf.Max(0.01f, headCheckWidth),
+            clearance + skin
         );
+
+        center =
+            origin +
+            Vector2.up * ((clearance - skin) * 0.5f);
+
+        return true;
+    }
+
+    private bool IsHeadBlocked()
+    {
+        if (!TryGetHeadBox(out Vector2 center, out Vector2 size))
+        {
+            return false;
+        }
+
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(ceilingLayer);
+        filter.useTriggers = false;
+
+        int count = Physics2D.OverlapBox(
+            center,
+            size,
+            0f,
+            filter,
+            ceilingResults
+        );
+
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D hit = ceilingResults[i];
+
+            // Ignore colliders belonging to this player.
+            if (hit.attachedRigidbody == rb ||
+                hit.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private void OnDisable()
+    {
+        IsSlowFalling = false;
+
+        moveInput = 0f;
+        jumpRequested = false;
+        jumpReleased = false;
+        jumpHeld = false;
+        canCutJump = false;
+
+        coyoteTimer = 0f;
+        jumpBufferTimer = 0f;
+
+        IsGrounded = false;
+
+        if (rb != null)
+        {
+            rb.gravityScale = originalGravityScale;
+        }
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (groundCheck != null)
+        {
+            Gizmos.color = Color.green;
+
+            Gizmos.DrawWireCube(
+                groundCheck.position,
+                groundCheckSize
+            );
+        }
+
+        if (TryGetHeadBox(out Vector2 center, out Vector2 size))
+        {
+            Gizmos.color = new Color(1f, 0.6f, 0f);
+
+            Gizmos.DrawWireCube(center, size);
+        }
     }
 }
