@@ -897,6 +897,7 @@ MonoBehaviour:
   recoverDuration: 0.3
   recallHeight: 0.7
   unlimitedUse: 1
+  enableTimeRecall: 0
 --- !u!4 &814424260
 Transform:
   m_ObjectHideFlags: 0
@@ -1831,7 +1832,8 @@ PrefabInstance:
       propertyPath: slowFallSpeed
       value: 1
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8941838666124671456, guid: d5f12d6cc8f80f94daba4dd1167cf4ac, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:

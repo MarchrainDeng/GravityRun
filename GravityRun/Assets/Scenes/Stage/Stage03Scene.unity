@@ -987,7 +987,7 @@ PrefabInstance:
       objectReference: {fileID: 1296455535}
     - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: greaterOrEqual
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6192083613164018055, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: m_Size.x
@@ -1371,6 +1371,7 @@ MonoBehaviour:
   recoverDuration: 0.3
   recallHeight: 0.7
   unlimitedUse: 1
+  enableTimeRecall: 0
 --- !u!4 &814424260
 Transform:
   m_ObjectHideFlags: 0

@@ -969,6 +969,7 @@ MonoBehaviour:
   recoverDuration: 0.3
   recallHeight: 0.7
   unlimitedUse: 1
+  enableTimeRecall: 0
 --- !u!4 &814424260
 Transform:
   m_ObjectHideFlags: 0

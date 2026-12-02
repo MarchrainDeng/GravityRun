@@ -39,6 +39,10 @@ public class PositionRecall : MonoBehaviour
     private bool hasUsed;
     private bool useRequested;
 
+    [Header("Ability Settings")]
+    [SerializeField]
+    private bool enableTimeRecall = true;
+
     private enum RecallPhase
     {
         Idle,
@@ -71,6 +75,11 @@ public class PositionRecall : MonoBehaviour
     private void Update()
     {
         if (SceneRestartController.IsTransitioning)
+        {
+            return;
+        }
+
+        if (!enableTimeRecall)
         {
             return;
         }
