@@ -154,11 +154,11 @@ public class TimedPortal : MonoBehaviour
 
             if (greaterOrEqual && !lessOrEqual)
             {
-                prefix = "¡Ý";
+                prefix = "\u2265";
             }
             else if (lessOrEqual && !greaterOrEqual)
             {
-                prefix = "¡Ü";
+                prefix = "\u2264";
             }
 
             string label = prefix + targetSecond.ToString();

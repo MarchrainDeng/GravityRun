@@ -5,6 +5,10 @@ public class GoalDoor : MonoBehaviour
     [Header("用于此门的钥匙")]
     [SerializeField] private FollowKey requiredKey;
 
+    [Header("Visual Feedback")]
+    [SerializeField]
+    private DoorVisualFeedback doorFeedback;
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         // 识别接触门的角色，兼容子物体上的碰撞体。
@@ -27,10 +31,28 @@ public class GoalDoor : MonoBehaviour
         if (hasKey)
         {
             Debug.Log("arrived with key");
+
+            if (doorFeedback != null)
+            {
+                doorFeedback.PlayUnlockedFeedback();
+            }
+
+            GoalArrivalSequence arrival =
+                other.GetComponentInParent<GoalArrivalSequence>();
+
+            if (arrival != null)
+            {
+                arrival.BeginArrival();
+            }
         }
         else
         {
             Debug.Log("arrived without key");
+
+            if (doorFeedback != null)
+            {
+                doorFeedback.PlayLockedFeedback();
+            }
         }
     }
 }

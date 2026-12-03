@@ -43,6 +43,12 @@ public class PositionRecall : MonoBehaviour
     [SerializeField]
     private bool enableTimeRecall = true;
 
+    public bool TimeRecallEnabled => enableTimeRecall;
+
+    [Header("Hourglass Indicator")]
+    [SerializeField]
+    private RecallHourglassIndicator hourglassIndicator;
+
     private enum RecallPhase
     {
         Idle,
@@ -70,10 +76,22 @@ public class PositionRecall : MonoBehaviour
 
             enabled = false;
         }
+
+        // Find the indicator inside the referenced player instance.
+        if (hourglassIndicator == null && playerMovement != null)
+        {
+            hourglassIndicator =
+                playerMovement.GetComponentInChildren<RecallHourglassIndicator>(true);
+        }
     }
 
     private void Update()
     {
+        if (GoalArrivalSequence.IsInputBlocked)
+        {
+            return;
+        }
+
         if (SceneRestartController.IsTransitioning)
         {
             return;
@@ -132,19 +150,24 @@ public class PositionRecall : MonoBehaviour
         if (image == null)
         {
             Debug.LogWarning(
-                "PositionRecall：没有可用于记录点的图片。",
+                "PositionRecall: No sprite is available for the position marker.",
                 this
             );
+
             return;
         }
 
         recordedPosition = playerRb.position;
         hasRecordedPosition = true;
 
+        // Switch to the recorded hourglass sprite.
+        if (hourglassIndicator != null)
+        {
+            hourglassIndicator.MarkPositionRecorded();
+        }
+
         CreateMarker(image);
 
-        // 粒子在独立世界物体上播放，不跟随角色。
-        // パーティクルは独立したワールドオブジェクトとして再生する。
         PlayBurst(GetPlayerPosition());
     }
 
@@ -201,12 +224,17 @@ public class PositionRecall : MonoBehaviour
 
     private void TeleportToRecordedPosition()
     {
-        // 只改变位置，不回退时间或机关。
-        // 位置だけを戻し、時間やギミックは巻き戻さない。
+        // Change position without rewinding time or level objects.
         playerRb.position = recordedPosition;
 
         hasRecordedPosition = false;
         hasUsed = true;
+
+        // Hide the hourglass after the first successful recall.
+        if (hourglassIndicator != null)
+        {
+            hourglassIndicator.MarkRecallUsed();
+        }
 
         ClearMarker();
         PlayBurst(GetPlayerPosition());

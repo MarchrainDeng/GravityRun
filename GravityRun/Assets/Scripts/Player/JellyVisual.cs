@@ -123,6 +123,8 @@ public class JellyVisual : MonoBehaviour
 
     private Vector3 slowFallShakeOffset;
 
+    private bool goalExpressionActive;
+    private Sprite goalExpressionSprite;
     private void Start()
     {
         sourceRenderer = GetComponent<SpriteRenderer>();
@@ -525,6 +527,19 @@ public class JellyVisual : MonoBehaviour
             sourceRenderer == null ||
             playerMovement == null)
         {
+            return;
+        }
+
+        // The goal expression overrides all normal expressions.
+        if (goalExpressionActive && goalExpressionSprite != null)
+        {
+            Texture goalTexture = goalExpressionSprite.texture;
+
+            if (runtimeMaterial.GetTexture("_MainTex") != goalTexture)
+            {
+                runtimeMaterial.SetTexture("_MainTex", goalTexture);
+            }
+
             return;
         }
 
@@ -974,5 +989,10 @@ public class JellyVisual : MonoBehaviour
         {
             Destroy(runtimeMaterial);
         }
+    }
+    public void SetGoalExpression(Sprite sprite)
+    {
+        goalExpressionSprite = sprite;
+        goalExpressionActive = sprite != null;
     }
 }

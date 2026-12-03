@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.IO;
 
 [DefaultExecutionOrder(-10000)]
 public class SceneRestartController : MonoBehaviour
@@ -48,6 +49,13 @@ public class SceneRestartController : MonoBehaviour
 
     private static readonly int FeatherId =
         Shader.PropertyToID("_Feather");
+
+    [Header("Timer Rewind")]
+    [SerializeField, Min(0.01f)]
+    private float timerRewindDuration = 0.3f;
+
+    [SerializeField, Min(0f)]
+    private float timerZeroHoldDuration = 0.1f;
 
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -127,6 +135,11 @@ public class SceneRestartController : MonoBehaviour
 
     private void Update()
     {
+        if (GoalArrivalSequence.IsInputBlocked)
+        {
+            return;
+        }
+
         if (isRestarting || Keyboard.current == null)
         {
             return;
@@ -140,53 +153,178 @@ public class SceneRestartController : MonoBehaviour
 
     public void RestartCurrentScene()
     {
-        if (isRestarting || irisMaterial == null)
+        BeginSceneTransition(
+            SceneManager.GetActiveScene().path,
+            true
+        );
+    }
+
+    public bool LoadSceneWithTransition(string sceneName)
+    {
+        return BeginSceneTransition(sceneName, false);
+    }
+
+    private bool BeginSceneTransition(
+        string sceneNameOrPath,
+        bool rewindTimer)
+    {
+        if (isRestarting ||
+            transitionActive ||
+            irisMaterial == null)
         {
-            return;
+            return false;
         }
 
-        Scene currentScene = SceneManager.GetActiveScene();
-
-        if (string.IsNullOrEmpty(currentScene.path) ||
-            !Application.CanStreamedLevelBeLoaded(currentScene.path))
+        if (!TryGetScenePath(sceneNameOrPath, out string scenePath))
         {
-            Debug.LogWarning(
-                "Save the current scene and include it in the build scene list.",
+            Debug.LogError(
+                $"SceneRestartController: Scene '{sceneNameOrPath}' " +
+                "was not found in the enabled build scene list.",
                 this
             );
 
-            return;
+            return false;
         }
 
         isRestarting = true;
         transitionActive = true;
 
-        StartCoroutine(RestartRoutine(currentScene.path));
+        StartCoroutine(
+            RestartRoutine(scenePath, rewindTimer)
+        );
+
+        return true;
     }
 
-    private IEnumerator RestartRoutine(string scenePath)
+    private bool TryGetScenePath(
+        string sceneNameOrPath,
+        out string scenePath)
+    {
+        scenePath = null;
+
+        if (string.IsNullOrWhiteSpace(sceneNameOrPath))
+        {
+            return false;
+        }
+
+        string requested = sceneNameOrPath.Trim();
+
+        for (int i = 0;
+             i < SceneManager.sceneCountInBuildSettings;
+             i++)
+        {
+            string candidate =
+                SceneUtility.GetScenePathByBuildIndex(i);
+
+            bool matchesPath = string.Equals(
+                candidate,
+                requested,
+                System.StringComparison.OrdinalIgnoreCase
+            );
+
+            bool matchesName = string.Equals(
+                Path.GetFileNameWithoutExtension(candidate),
+                requested,
+                System.StringComparison.OrdinalIgnoreCase
+            );
+
+            if (matchesPath || matchesName)
+            {
+                scenePath = candidate;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private IEnumerator RestartRoutine(
+    string scenePath,
+    bool rewindTimer)
     {
         float initialTime =
-            airborneTimer != null ? airborneTimer.ElapsedTime : 0f;
+            airborneTimer != null
+                ? airborneTimer.ElapsedTime
+                : 0f;
 
         FreezeScene();
 
+        // Keep the scene fully visible during the timer rewind.
+        irisImage.gameObject.SetActive(false);
+        irisImage.raycastTarget = false;
+
+        if (rewindTimer)
+        {
+            float rewindDuration =
+                Mathf.Max(0.01f, timerRewindDuration);
+
+            float rewindElapsed = 0f;
+
+            while (rewindElapsed < rewindDuration)
+            {
+                float progress = Mathf.Clamp01(
+                    rewindElapsed / rewindDuration
+                );
+
+                float eased = Mathf.SmoothStep(
+                    0f,
+                    1f,
+                    progress
+                );
+
+                SetTimerDisplay(
+                    Mathf.Lerp(initialTime, 0f, eased)
+                );
+
+                yield return null;
+
+                rewindElapsed += Mathf.Min(
+                    Time.unscaledDeltaTime,
+                    1f / 30f
+                );
+            }
+
+            SetTimerDisplay(0f);
+
+            // Render zero before starting the optional hold.
+            yield return null;
+
+            float holdElapsed = 0f;
+
+            while (holdElapsed < timerZeroHoldDuration)
+            {
+                yield return null;
+
+                holdElapsed += Mathf.Min(
+                    Time.unscaledDeltaTime,
+                    1f / 30f
+                );
+            }
+        }
+
+        // Start the iris only after the rewind has finished.
         Vector2 center = GetPlayerScreenCenter();
         float initialRadius = GetOpenRadius(center);
+
+        SetIris(center, initialRadius);
 
         irisImage.gameObject.SetActive(true);
         irisImage.raycastTarget = true;
 
-        SetIris(center, initialRadius);
-
+        float duration = Mathf.Max(0.01f, closeDuration);
         float elapsed = 0f;
 
-        while (elapsed < closeDuration)
+        while (elapsed < duration)
         {
-            elapsed += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(
+                elapsed / duration
+            );
 
-            float progress = Mathf.Clamp01(elapsed / closeDuration);
-            float eased = Mathf.SmoothStep(0f, 1f, progress);
+            float eased = Mathf.SmoothStep(
+                0f,
+                1f,
+                progress
+            );
 
             float radius = Mathf.Lerp(
                 initialRadius,
@@ -196,16 +334,15 @@ public class SceneRestartController : MonoBehaviour
 
             SetIris(center, radius);
 
-            // Rewind the display without changing gameplay time.
-            SetTimerDisplay(
-                Mathf.Lerp(initialTime, 0f, eased)
-            );
-
             yield return null;
+
+            elapsed += Mathf.Min(
+                Time.unscaledDeltaTime,
+                1f / 30f
+            );
         }
 
         SetIris(center, ClosedRadius);
-        SetTimerDisplay(0f);
 
         // Render a fully covered frame before loading.
         yield return null;

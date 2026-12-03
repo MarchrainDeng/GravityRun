@@ -26,5 +26,13 @@ public class GoalFlag : MonoBehaviour
         hasArrived = true;
 
         Debug.Log("arrived flag");
+
+        GoalArrivalSequence arrival =
+            other.GetComponentInParent<GoalArrivalSequence>();
+
+        if (arrival != null)
+        {
+            arrival.BeginArrival();
+        }
     }
 }
