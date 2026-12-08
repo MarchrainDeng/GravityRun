@@ -461,6 +461,7 @@ MonoBehaviour:
   jellyVisual: {fileID: 6969864865175353385}
   slowFallSpeed: 2
   slowFallGravityMultiplier: 0.3
+  slowFallMoveMultiplier: 0.2
 --- !u!70 &2791044747456071015
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -556,6 +557,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   completionDelay: 0.5
+  airborneTimer: {fileID: 0}
 --- !u!1 &8011793648218828147
 GameObject:
   m_ObjectHideFlags: 0

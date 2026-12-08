@@ -77,6 +77,9 @@ public class PlayerMovement : MonoBehaviour
     public float HorizontalInput => moveInput;
     public bool IsInputLocked => inputLocked;
 
+    [SerializeField, Range(0f, 1f)]
+    private float slowFallMoveMultiplier = 0.25f;
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -147,8 +150,8 @@ public class PlayerMovement : MonoBehaviour
         UpdateCoyoteTime();
 
         HandleJump();
-        HandleMove();
         HandleSlowFall();
+        HandleMove();
 
         jumpBufferTimer = Mathf.Max(
             0f,
@@ -251,6 +254,12 @@ public class PlayerMovement : MonoBehaviour
         float speedMultiplier = IsGrounded
             ? 1f
             : airMoveMultiplier;
+
+        // Reduce horizontal movement during slow fall.
+        if (IsSlowFalling)
+        {
+            speedMultiplier *= slowFallMoveMultiplier;
+        }
 
         rb.linearVelocity = new Vector2(
             moveInput * moveSpeed * speedMultiplier,
@@ -424,6 +433,11 @@ public class PlayerMovement : MonoBehaviour
         }
 
         return false;
+    }
+
+    public void SetVisualGroundedState(bool grounded)
+    {
+        IsGrounded = grounded;
     }
 
     private void OnDisable()

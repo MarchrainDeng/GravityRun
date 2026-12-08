@@ -57,6 +57,12 @@ public class SceneRestartController : MonoBehaviour
     [SerializeField, Min(0f)]
     private float timerZeroHoldDuration = 0.1f;
 
+    private Vector2? transitionCenterOverride;
+
+    [Header("Keyboard Restart")]
+    [SerializeField]
+    private bool enableKeyboardRestart = true;
+
     [RuntimeInitializeOnLoadMethod(
         RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStaticState()
@@ -135,6 +141,11 @@ public class SceneRestartController : MonoBehaviour
 
     private void Update()
     {
+        if (!enableKeyboardRestart)
+        {
+            return;
+        }
+
         if (GoalArrivalSequence.IsInputBlocked)
         {
             return;
@@ -303,7 +314,8 @@ public class SceneRestartController : MonoBehaviour
         }
 
         // Start the iris only after the rewind has finished.
-        Vector2 center = GetPlayerScreenCenter();
+        Vector2 center =
+            transitionCenterOverride ?? GetPlayerScreenCenter();
         float initialRadius = GetOpenRadius(center);
 
         SetIris(center, initialRadius);
@@ -508,6 +520,31 @@ public class SceneRestartController : MonoBehaviour
 
         timerText.text =
             $"{wholeSeconds:00}:{centiseconds:00}";
+    }
+
+    public bool LoadSceneFromScreenPoint(
+    string sceneName,
+    Vector2 screenPoint)
+    {
+        if (isRestarting || transitionActive)
+        {
+            return false;
+        }
+
+        // Store a fixed center based on the click position.
+        transitionCenterOverride = new Vector2(
+            Mathf.Clamp01(screenPoint.x / Mathf.Max(1, Screen.width)),
+            Mathf.Clamp01(screenPoint.y / Mathf.Max(1, Screen.height))
+        );
+
+        bool started = LoadSceneWithTransition(sceneName);
+
+        if (!started)
+        {
+            transitionCenterOverride = null;
+        }
+
+        return started;
     }
 
     private void OnDestroy()
