@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(PlayerMovement))]
@@ -92,6 +93,11 @@ public class GoalArrivalSequence : MonoBehaviour
         }
 
         hasStarted = true;
+
+        // Save completion as soon as the goal is accepted.
+        LevelProgress.MarkCompleted(
+            SceneManager.GetActiveScene().name
+        );
 
         // Stop timing immediately, before any celebration delay.
         if (airborneTimer == null)

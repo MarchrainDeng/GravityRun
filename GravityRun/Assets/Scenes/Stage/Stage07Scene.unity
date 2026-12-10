@@ -156,6 +156,9 @@ MonoBehaviour:
   closeDuration: 0.5
   openDuration: 0.5
   edgeSoftness: 0.003
+  timerRewindDuration: 0.3
+  timerZeroHoldDuration: 0.1
+  enableKeyboardRestart: 1
 --- !u!4 &67733898
 Transform:
   m_ObjectHideFlags: 0
@@ -2351,7 +2354,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6655682896931176713, guid: d5f12d6cc8f80f94daba4dd1167cf4ac, type: 3}
       propertyPath: slowFallSpeed
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 8941838666124671456, guid: d5f12d6cc8f80f94daba4dd1167cf4ac, type: 3}

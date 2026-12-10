@@ -460,7 +460,7 @@ MonoBehaviour:
     m_Bits: 64
   jellyVisual: {fileID: 6969864865175353385}
   slowFallSpeed: 2
-  slowFallGravityMultiplier: 0.3
+  slowFallGravityMultiplier: 0.5
   slowFallMoveMultiplier: 0.2
 --- !u!70 &2791044747456071015
 CapsuleCollider2D:

@@ -18,7 +18,13 @@ public class TitleMenuController : MonoBehaviour
 
     private bool sceneChangeRequested;
 
+    // Preserve the original interface for title and back buttons.
     public void OpenTargetScene()
+    {
+        OpenScene(targetSceneName);
+    }
+
+    public void OpenScene(string sceneName)
     {
         if (sceneChangeRequested ||
             SceneRestartController.IsTransitioning)
@@ -42,31 +48,36 @@ public class TitleMenuController : MonoBehaviour
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(targetSceneName) ||
-            !Application.CanStreamedLevelBeLoaded(targetSceneName.Trim()))
+        if (string.IsNullOrWhiteSpace(sceneName) ||
+            !Application.CanStreamedLevelBeLoaded(sceneName.Trim()))
         {
             Debug.LogError(
-                "TitleMenuController: Check the target scene name " +
-                "and include it in the build scene list.",
+                $"TitleMenuController: Scene '{sceneName}' cannot be loaded. " +
+                "Check its name and the build scene list.",
                 this
             );
 
             return;
         }
 
-        // Capture the position now, before the animation delay.
         Vector2 clickPosition = Mouse.current != null
             ? Mouse.current.position.ReadValue()
-            : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            : new Vector2(
+                Screen.width * 0.5f,
+                Screen.height * 0.5f
+            );
 
         sceneChangeRequested = true;
 
-        StartCoroutine(OpenSceneRoutine(clickPosition));
+        StartCoroutine(
+            OpenSceneRoutine(sceneName.Trim(), clickPosition)
+        );
     }
 
-    private IEnumerator OpenSceneRoutine(Vector2 clickPosition)
+    private IEnumerator OpenSceneRoutine(
+        string sceneName,
+        Vector2 clickPosition)
     {
-        // Allow all click feedback handlers to run first.
         yield return null;
 
         float elapsed = 0f;
@@ -83,7 +94,7 @@ public class TitleMenuController : MonoBehaviour
 
         bool started =
             transitionController.LoadSceneFromScreenPoint(
-                targetSceneName.Trim(),
+                sceneName,
                 clickPosition
             );
 
@@ -95,7 +106,6 @@ public class TitleMenuController : MonoBehaviour
 
     public void QuitGame()
     {
-        // Stop Play Mode in the Editor; quit the built application.
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

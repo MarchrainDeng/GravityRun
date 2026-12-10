@@ -194,7 +194,7 @@ GameObject:
   - component: {fileID: 1039499037130365755}
   - component: {fileID: 1843679428558976024}
   - component: {fileID: 7831245703068761876}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: TimedSquare
   m_TagString: Untagged
   m_Icon: {fileID: 0}

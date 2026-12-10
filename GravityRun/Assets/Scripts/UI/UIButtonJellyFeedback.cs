@@ -278,6 +278,23 @@ public class UIButtonJellyFeedback : MonoBehaviour,
                 : normalSprite;
     }
 
+    public void SetNormalSprite(Sprite sprite)
+    {
+        normalSprite = sprite;
+
+        if (!initialized)
+        {
+            return;
+        }
+
+        if (!button.IsInteractable())
+        {
+            isHovered = false;
+        }
+
+        RefreshSprite();
+    }
+
     private void OnDisable()
     {
         isHovered = false;
