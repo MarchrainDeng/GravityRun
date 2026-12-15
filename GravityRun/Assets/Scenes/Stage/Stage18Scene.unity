@@ -1578,7 +1578,7 @@ MonoBehaviour:
   recoverDuration: 0.3
   recallHeight: 0.7
   unlimitedUse: 0
-  enableTimeRecall: 1
+  enableTimeRecall: 0
   hourglassIndicator: {fileID: 0}
 --- !u!4 &814424260
 Transform:
@@ -1869,8 +1869,12 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
+      propertyPath: lessOrEqual
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: targetSecond
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: airborneTimer
@@ -1957,12 +1961,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
+      propertyPath: lessOrEqual
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: pairedPortal
       value: 
       objectReference: {fileID: 1645688508}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: targetSecond
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: airborneTimer
@@ -2061,7 +2069,7 @@ PrefabInstance:
       objectReference: {fileID: 1902714212}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: targetSecond
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: airborneTimer
@@ -2085,7 +2093,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5428641311324194140, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4281536853
+      value: 4285544529
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3378,7 +3386,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: targetSecond
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: airborneTimer
@@ -3386,7 +3394,7 @@ PrefabInstance:
       objectReference: {fileID: 1296455535}
     - target: {fileID: 4264920639135874522, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: greaterOrEqual
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6192083613164018055, guid: 0af7efbb36a554b438759cf7839479bc, type: 3}
       propertyPath: m_Size.x
@@ -4159,17 +4167,25 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
+      propertyPath: lessOrEqual
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: pairedPortal
       value: 
       objectReference: {fileID: 1025663909}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: targetSecond
-      value: 5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: airborneTimer
       value: 
       objectReference: {fileID: 1296455535}
+    - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
+      propertyPath: greaterOrEqual
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2713158259906670843, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: m_Name
       value: Portal (2)
@@ -4188,7 +4204,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5428641311324194140, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: m_fontColor32.rgba
-      value: 4281536853
+      value: 4285544529
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4558,7 +4574,7 @@ PrefabInstance:
       objectReference: {fileID: 1064902644}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: targetSecond
-      value: 5
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: airborneTimer
@@ -4566,7 +4582,7 @@ PrefabInstance:
       objectReference: {fileID: 1296455535}
     - target: {fileID: 1836359218511124255, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: greaterOrEqual
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2713158259906670843, guid: b976f5f2a37e18d4aa4e58eaba99a05f, type: 3}
       propertyPath: m_Name
