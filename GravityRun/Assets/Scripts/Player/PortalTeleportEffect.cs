@@ -283,7 +283,7 @@ public class PortalTeleportEffect : MonoBehaviour
         if (rb != null)
         {
             rb.constraints = savedConstraints;
-            rb.linearVelocity = savedVelocity;
+            rb.linearVelocity = new Vector2(savedVelocity.x, 0f);
         }
 
         if (playerMovement != null)

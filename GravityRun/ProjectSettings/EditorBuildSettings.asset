@@ -41,6 +41,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/StageSelectScene.unity
     guid: 4651efdd192796241849b8419a865b0d
+  - enabled: 1
+    path: Assets/Scenes/Stage/Stage09Scene.unity
+    guid: f0aa81f72c9bc2648aa136f729a61ebc
+  - enabled: 1
+    path: Assets/Scenes/Stage/Stage10Scene.unity
+    guid: 0dd6b5f22d794774e85546c7cdfbad9e
+  - enabled: 1
+    path: Assets/Scenes/Stage/Stage14Scene.unity
+    guid: 544f7910824256c49a942fd51421c237
+  - enabled: 1
+    path: Assets/Scenes/Stage/Stage15Scene.unity
+    guid: 8d9f0b8f0c059494cbe5f1faa9922706
+  - enabled: 1
+    path: Assets/Scenes/Stage/Stage16Scene.unity
+    guid: 4e575cf99ad7135489e9b899a80ac2b8
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: d773d78300dd6864b839ee0e7b9c9e7c, type: 3}
   m_UseUCBPForAssetBundles: 0
