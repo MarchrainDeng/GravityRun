@@ -505,6 +505,17 @@ RectTransform:
   m_AnchoredPosition: {x: 95, y: -388.7}
   m_SizeDelta: {x: 500, y: 150}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &331188034 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6697734148023347772, guid: 9bd7911c0822b6a459fd79c2287080f8, type: 3}
+  m_PrefabInstance: {fileID: 1442464896}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e805e842c04490547b0fb76cc117868c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FollowKey
 --- !u!1 &337725883
 GameObject:
   m_ObjectHideFlags: 0
@@ -1723,7 +1734,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5201144546053484318, guid: 8f9afda8023024b478052b8db42b5440, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -14.09
+      value: -14.2
       objectReference: {fileID: 0}
     - target: {fileID: 5201144546053484318, guid: 8f9afda8023024b478052b8db42b5440, type: 3}
       propertyPath: m_LocalPosition.y
@@ -2353,6 +2364,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9188154011120234798, guid: af544280e03285746869dce8d3bd8a3a, type: 3}
+      propertyPath: requiredKey
+      value: 
+      objectReference: {fileID: 331188034}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
