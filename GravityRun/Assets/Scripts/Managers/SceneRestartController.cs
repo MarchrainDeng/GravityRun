@@ -295,6 +295,8 @@ public class SceneRestartController : MonoBehaviour
                 );
             }
 
+            GameSfx.Play(SfxId.Transition);
+
             SetTimerDisplay(0f);
 
             // Render zero before starting the optional hold.

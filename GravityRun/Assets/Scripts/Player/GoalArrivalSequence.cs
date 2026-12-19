@@ -94,6 +94,8 @@ public class GoalArrivalSequence : MonoBehaviour
 
         hasStarted = true;
 
+        GameSfx.Play(SfxId.StageClear);
+
         // Save completion as soon as the goal is accepted.
         LevelProgress.MarkCompleted(
             SceneManager.GetActiveScene().name

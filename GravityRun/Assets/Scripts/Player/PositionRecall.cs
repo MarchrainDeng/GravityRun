@@ -160,6 +160,8 @@ public class PositionRecall : MonoBehaviour
         recordedPosition = playerRb.position;
         hasRecordedPosition = true;
 
+        GameSfx.Play(SfxId.EchoRecord);
+
         // Switch to the recorded hourglass sprite.
         if (hourglassIndicator != null)
         {
@@ -226,6 +228,8 @@ public class PositionRecall : MonoBehaviour
     {
         // Change position without rewinding time or level objects.
         playerRb.position = recordedPosition;
+
+        GameSfx.Play(SfxId.EchoReturn);
 
         hasRecordedPosition = false;
         hasUsed = true;

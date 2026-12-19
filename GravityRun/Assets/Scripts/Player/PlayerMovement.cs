@@ -77,6 +77,8 @@ public class PlayerMovement : MonoBehaviour
     public float HorizontalInput => moveInput;
     public bool IsInputLocked => inputLocked;
 
+    private bool hasCheckedGround;
+
     [SerializeField, Range(0f, 1f)]
     private float slowFallMoveMultiplier = 0.25f;
 
@@ -107,6 +109,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void SetInputLocked(bool locked)
     {
+        GameSfx.StopLoop(SfxId.SlowFall);
+
         IsSlowFalling = false;
 
         inputLocked = locked;
@@ -140,7 +144,16 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         // Keep updating ground state while input is locked.
+        bool wasGrounded = IsGrounded;
+
         CheckGround();
+
+        if (hasCheckedGround && !wasGrounded && IsGrounded && !IsInputLocked)
+        {
+            GameSfx.Play(SfxId.Land);
+        }
+
+        hasCheckedGround = true;
 
         if (inputLocked)
         {
@@ -150,7 +163,20 @@ public class PlayerMovement : MonoBehaviour
         UpdateCoyoteTime();
 
         HandleJump();
+
+        bool wasSlowFalling = IsSlowFalling;
+
         HandleSlowFall();
+
+        if (!wasSlowFalling && IsSlowFalling)
+        {
+            GameSfx.StartLoop(SfxId.SlowFall);
+        }
+        else if (wasSlowFalling && !IsSlowFalling)
+        {
+            GameSfx.StopLoop(SfxId.SlowFall);
+        }
+
         HandleMove();
 
         jumpBufferTimer = Mathf.Max(
@@ -277,6 +303,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (hasJumpRequest && canJump)
         {
+            GameSfx.Play(SfxId.Jump);
+
             // Reject the jump before changing velocity or grounded state.
             if (IsHeadBlocked())
             {
@@ -442,7 +470,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void OnDisable()
     {
+        GameSfx.StopLoop(SfxId.SlowFall);
+
         IsSlowFalling = false;
+
+        hasCheckedGround = false;
 
         moveInput = 0f;
         jumpRequested = false;

@@ -100,6 +100,8 @@ public class UIButtonJellyFeedback : MonoBehaviour,
 
         isHovered = true;
 
+        GameSfx.Play(SfxId.UIHover);
+
         RefreshSprite();
 
         // Apply an impulse once when the pointer enters.
@@ -135,6 +137,8 @@ public class UIButtonJellyFeedback : MonoBehaviour,
 
         clickTimer = 0f;
         clickPlaying = true;
+
+        GameSfx.Play(SfxId.UIClick);
     }
 
     private bool CanInteract()

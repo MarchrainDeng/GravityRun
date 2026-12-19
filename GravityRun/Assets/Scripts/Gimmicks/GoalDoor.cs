@@ -49,6 +49,8 @@ public class GoalDoor : MonoBehaviour
         {
             Debug.Log("arrived without key");
 
+            GameSfx.Play(SfxId.DoorLocked);
+
             if (doorFeedback != null)
             {
                 doorFeedback.PlayLockedFeedback();

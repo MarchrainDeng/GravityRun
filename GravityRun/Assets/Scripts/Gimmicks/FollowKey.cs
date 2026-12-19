@@ -57,6 +57,8 @@ public class FollowKey : MonoBehaviour
         }
 
         PickUp(player);
+
+        GameSfx.Play(SfxId.KeyGet);
     }
 
     private void PickUp(PlayerMovement player)

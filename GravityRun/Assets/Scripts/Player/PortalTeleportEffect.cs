@@ -147,6 +147,8 @@ public class PortalTeleportEffect : MonoBehaviour
 
         rb.position = destinationPosition;
 
+        GameSfx.Play(SfxId.PortalWarp);
+
         // Shake once at the actual teleport moment.
         if (cameraShake != null)
         {
