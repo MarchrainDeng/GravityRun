@@ -14,6 +14,9 @@ public class LevelManager : MonoBehaviour
     private bool isLoading;
     private bool allLevelsCompleted;
 
+    [Header("Level Select Settings")]
+    [SerializeField] private string levelSelectSceneName = "StageSelectScene";
+
     public void LoadNextLevel()
     {
         if (isLoading || allLevelsCompleted)
@@ -52,12 +55,10 @@ public class LevelManager : MonoBehaviour
 
         if (nextIndex >= levelSequence.Count)
         {
-            allLevelsCompleted = true;
+            Debug.Log("All levels completed.");
 
-            Debug.Log("All levels completed.", this);
+            ReturnToLevelSelect();
 
-            // Connect the future ending screen here.
-            onAllLevelsCompleted.Invoke();
             return;
         }
 
@@ -101,5 +102,33 @@ public class LevelManager : MonoBehaviour
         isLoading = transitionController.LoadSceneWithTransition(
             nextSceneName
         );
+    }
+
+    private void ReturnToLevelSelect()
+    {
+        if (string.IsNullOrWhiteSpace(levelSelectSceneName))
+        {
+            Debug.LogError("Level select scene name is empty.");
+            return;
+        }
+
+        SceneRestartController transitionController =
+            FindFirstObjectByType<SceneRestartController>();
+
+        if (transitionController == null)
+        {
+            Debug.LogError("SceneRestartController was not found.");
+            return;
+        }
+
+        isLoading = transitionController.LoadSceneWithTransition(
+            levelSelectSceneName.Trim()
+        );
+
+        if (isLoading)
+        {
+            allLevelsCompleted = true;
+            onAllLevelsCompleted?.Invoke();
+        }
     }
 }
